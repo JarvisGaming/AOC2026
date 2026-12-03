@@ -12,6 +12,7 @@ export default defineConfig([
 			"@stylistic": stylistic
 		},
 		rules: {
+			"prefer-const": "warn",
 			"@typescript-eslint/no-unused-vars": "warn",
 			"@stylistic/indent": ["error", "tab"],
 			"@stylistic/semi": ["error", "always"],

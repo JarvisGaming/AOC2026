@@ -10,9 +10,9 @@ function solve(filePath: string, sortCmp: (a: Pair, b: Pair) => number){
 		counts[id] = (counts[id] ?? 0) + 1;
 	}
 
-	const list = Object.entries(counts).sort(sortCmp);
+	const sortedCounts = Object.entries(counts).sort(sortCmp);
 
-	return list.slice(0, 3)
+	return sortedCounts.slice(0, 3)
 		.map(item => parseInt(item[0], 10))
 		.reduce((a, b) => a * b);
 }
@@ -27,8 +27,8 @@ function part2(filePath: string){
 	return solve(filePath, ascSortComp);
 }
 
-console.log(`Part 1 (sample): ${part1("days/1/input0.txt")}`);
-console.log(`Part 1 (actual): ${part1("days/1/input1.txt")}`);
+console.log(`Part 1 (sample): ${part1("days/1/sample1.txt")}`);
+console.log(`Part 1 (actual): ${part1("days/1/input.txt")}`);
 
-console.log(`Part 2 (sample): ${part2("days/1/input0.txt")}`);
-console.log(`Part 2 (actual): ${part2("days/1/input1.txt")}`);
+console.log(`Part 2 (sample): ${part2("days/1/sample1.txt")}`);
+console.log(`Part 2 (actual): ${part2("days/1/input.txt")}`);
