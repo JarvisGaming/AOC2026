@@ -19,15 +19,16 @@ export function printResults(day: number, bothPartSamplesIdentical: boolean, par
 	const part2SampleFileName = bothPartSamplesIdentical ? "sample1" : "sample2";
 	const inputFileName = "input";
 
-	const part1SampleFilePath = `days/${day}/${part1SampleFileName}.txt`;
-	const part2SampleFilePath = `days/${day}/${part2SampleFileName}.txt`;
-	const inputFilePath = `days/${day}/${inputFileName}.txt`;
+	const pathOf = (fileName: string) => `days/${day}/${fileName}.txt`;
+	const part1SampleFilePath = pathOf(part1SampleFileName);
+	const part2SampleFilePath = pathOf(part2SampleFileName);
+	const inputFilePath = pathOf(inputFileName);
 
-	console.log(`Part 1 (sample): ${part1(part1SampleFilePath)}`);
-	console.log(`Part 1 (actual): ${part1(inputFilePath)}`);
+	if (fs.existsSync(part1SampleFilePath)) console.log(`Part 1 (sample): ${part1(part1SampleFilePath)}`);
+	if (fs.existsSync(inputFilePath)) console.log(`Part 1 (actual): ${part1(inputFilePath)}`);
 
-	console.log(`Part 2 (sample): ${part2(part2SampleFilePath)}`);
-	console.log(`Part 2 (actual): ${part2(inputFilePath)}`);
+	if (fs.existsSync(part2SampleFilePath)) console.log(`Part 2 (sample): ${part2(part2SampleFilePath)}`);
+	if (fs.existsSync(inputFilePath)) console.log(`Part 2 (actual): ${part2(inputFilePath)}`);
 }
 
 // I thought I needed this for day 2 (I did not)

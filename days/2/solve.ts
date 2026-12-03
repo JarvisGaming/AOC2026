@@ -62,9 +62,9 @@ function part2Impl(program: string){
 	return totalDistanceTravelled;
 }
 
-function solve(filePath: string, part: (program: string) => number){
+function solve(filePath: string, partImpl: (program: string) => number){
 	const programs = readFile(filePath);
-	return programs.map(part);
+	return programs.map(partImpl);
 }
 
 function part1(filePath: string){ return solve(filePath, part1Impl); }
