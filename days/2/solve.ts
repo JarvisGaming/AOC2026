@@ -1,4 +1,4 @@
-import readFile from "../../shared.ts";
+import { readFile, printResults } from "../../shared.ts";
 
 const waypoints = ["r", "o", "y", "g", "b", "v"];
 const distanceMaximizingWaypointPriority = ["r", "v", "b", "g", "y", "o"];
@@ -22,62 +22,52 @@ function constructWaypointToDistanceMap(): Record<string, Record<string, number>
 	return waypointToDistanceMap;
 }
 
-function part1(filePath: string){
-	const output: number[] = [];
-	const programs = readFile(filePath);
+function part1Impl(program: string){
+	let totalDistanceTravelled = 0;
+	let currentWaypoint = waypoints[0]!;
 
-	for (const program of programs){
-		let totalDistanceTravelled = 0;
-		let currentWaypoint = waypoints[0]!;
-
-		for (const targetWaypoint of program){
-			totalDistanceTravelled += waypointToDistanceMap[currentWaypoint]![targetWaypoint]!;
-			currentWaypoint = targetWaypoint;
-		}
-
-		output.push(totalDistanceTravelled);
+	for (const targetWaypoint of program){
+		totalDistanceTravelled += waypointToDistanceMap[currentWaypoint]![targetWaypoint]!;
+		currentWaypoint = targetWaypoint;
 	}
 
-	return output;
+	return totalDistanceTravelled;
 }
 
-function part2(filePath: string){
+function part2Impl(program: string){
 	// Observation:
-	// To maximize distance, you first spam the same color as the on you're on, then the one before you, then the one before you...
+	// To maximize distance, you first spam the same color as the one you're on, then the one before you, then the one before you...
 
-	const output: number[] = [];
-	const programs = readFile(filePath);
+	let totalDistanceTravelled = 0;
+	let currentWaypoint = waypoints[0]!;
 
-	for (const program of programs){
-		let totalDistanceTravelled = 0;
-		let currentWaypoint = waypoints[0]!;
-
-		const programWaypointCounts: Record<string, number> = {};
-		for (const waypoint of program){
-			programWaypointCounts[waypoint] = (programWaypointCounts[waypoint] ?? 0) + 1;
-		}
-
-		for (const targetWaypoint of distanceMaximizingWaypointPriority){
-			const numSameColorWaypoints = programWaypointCounts[targetWaypoint]!;
-
-			// Move to that waypoint
-			const distanceToNewColor = waypointToDistanceMap[currentWaypoint]![targetWaypoint]!;
-
-			totalDistanceTravelled +=
-				((numSameColorWaypoints >= 1) ? distanceToNewColor : 0)  // Move to that waypoint
-				+ ((numSameColorWaypoints >= 2) ? (numSameColorWaypoints - 1) * waypoints.length : 0);  // Then movement to same color is distance 6
-			
-			if (numSameColorWaypoints >= 1) currentWaypoint = targetWaypoint;
-		}
-
-		output.push(totalDistanceTravelled);
+	const programWaypointCounts: Record<string, number> = {};
+	for (const waypoint of program){
+		programWaypointCounts[waypoint] = (programWaypointCounts[waypoint] ?? 0) + 1;
 	}
 
-	return output;
+	for (const targetWaypoint of distanceMaximizingWaypointPriority){
+		const numSameColorWaypoints = programWaypointCounts[targetWaypoint]!;
+
+		// Move to that waypoint
+		const distanceToNewColor = waypointToDistanceMap[currentWaypoint]![targetWaypoint]!;
+
+		totalDistanceTravelled +=
+			((numSameColorWaypoints >= 1) ? distanceToNewColor : 0)  // Move to that waypoint
+			+ ((numSameColorWaypoints >= 2) ? (numSameColorWaypoints - 1) * waypoints.length : 0);  // Then movement to same color is distance waypoints.length
+		
+		if (numSameColorWaypoints >= 1) currentWaypoint = targetWaypoint;
+	}
+
+	return totalDistanceTravelled;
 }
 
-console.log(`Part 1 (sample): ${part1("days/2/sample1.txt")}`);
-console.log(`Part 1 (actual): ${part1("days/2/input.txt")}`);
+function solve(filePath: string, part: (program: string) => number){
+	const programs = readFile(filePath);
+	return programs.map(part);
+}
 
-console.log(`Part 2 (sample): ${part2("days/2/sample2.txt")}`);
-console.log(`Part 2 (actual): ${part2("days/2/input.txt")}`);
+function part1(filePath: string){ return solve(filePath, part1Impl); }
+function part2(filePath: string){ return solve(filePath, part2Impl); }
+
+printResults(2, false, part1, part2);

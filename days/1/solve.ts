@@ -1,4 +1,4 @@
-import readFile from "../../shared.ts";
+import { readFile, printResults } from "../../shared.ts";
 
 type Pair = [id: string, count: number];
 
@@ -27,8 +27,4 @@ function part2(filePath: string){
 	return solve(filePath, ascSortComp);
 }
 
-console.log(`Part 1 (sample): ${part1("days/1/sample1.txt")}`);
-console.log(`Part 1 (actual): ${part1("days/1/input.txt")}`);
-
-console.log(`Part 2 (sample): ${part2("days/1/sample1.txt")}`);
-console.log(`Part 2 (actual): ${part2("days/1/input.txt")}`);
+printResults(1, true, part1, part2);

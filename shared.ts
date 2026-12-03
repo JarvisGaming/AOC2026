@@ -4,8 +4,30 @@ import fs from "node:fs";
  * @param filePath The path of the file to be read.
  * @returns The input text file as an array, broken by newlines.
  */
-export default function readFile(filePath: string){
+export function readFile(filePath: string){
 	return fs.readFileSync(filePath, "utf8").split("\r\n");
+}
+
+/**
+ * @param day The day that the task was published on, from 1-12
+ * @param bothPartSamplesIdentical Whether both part 1 and 2 of the task reuse the same sample input file
+ * @param part1 Solution to part 1
+ * @param part2 Solution to part 2
+ */
+export function printResults(day: number, bothPartSamplesIdentical: boolean, part1: (filePath: string) => unknown, part2: (filePath: string) => unknown){
+	const part1SampleFileName = "sample1";
+	const part2SampleFileName = bothPartSamplesIdentical ? "sample1" : "sample2";
+	const inputFileName = "input";
+
+	const part1SampleFilePath = `days/${day}/${part1SampleFileName}.txt`;
+	const part2SampleFilePath = `days/${day}/${part2SampleFileName}.txt`;
+	const inputFilePath = `days/${day}/${inputFileName}.txt`;
+
+	console.log(`Part 1 (sample): ${part1(part1SampleFilePath)}`);
+	console.log(`Part 1 (actual): ${part1(inputFilePath)}`);
+
+	console.log(`Part 2 (sample): ${part2(part2SampleFilePath)}`);
+	console.log(`Part 2 (actual): ${part2(inputFilePath)}`);
 }
 
 // I thought I needed this for day 2 (I did not)
