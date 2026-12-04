@@ -1,18 +1,18 @@
 import { readFile, printResults } from "../../shared.ts";
 
-const waypoints = ["r", "o", "y", "g", "b", "v"];
-const distanceMaximizingWaypointPriority = ["r", "v", "b", "g", "y", "o"];
-const waypointToDistanceMap = constructWaypointToDistanceMap();
+const WAYPOINTS = ["r", "o", "y", "g", "b", "v"];
+const DISTANCE_MAXIMIZING_WAYPOINT_PRIORITY = ["r", "v", "b", "g", "y", "o"];
+const WAYPOINT_TO_DISTANCE_MAP = constructWaypointToDistanceMap();
 
 function constructWaypointToDistanceMap(): Record<string, Record<string, number>>{
 	const waypointToDistanceMap: Record<string, Record<string, number>> = {};
 
-	for (const [startingWaypointIndex, startingWaypoint] of waypoints.entries()){
+	for (const [startingWaypointIndex, startingWaypoint] of WAYPOINTS.entries()){
 		const waypointDistanceMap: Record<string, number> = {};
 
-		for (let distance = 1; distance <= waypoints.length; distance++){
-			const destinationWaypointIndex = (startingWaypointIndex + distance) % waypoints.length;
-			const destinationWaypoint = waypoints[destinationWaypointIndex]!;
+		for (let distance = 1; distance <= WAYPOINTS.length; distance++){
+			const destinationWaypointIndex = (startingWaypointIndex + distance) % WAYPOINTS.length;
+			const destinationWaypoint = WAYPOINTS[destinationWaypointIndex]!;
 			waypointDistanceMap[destinationWaypoint] = distance;
 		}
 
@@ -24,10 +24,10 @@ function constructWaypointToDistanceMap(): Record<string, Record<string, number>
 
 function part1Impl(program: string){
 	let totalDistanceTravelled = 0;
-	let currentWaypoint = waypoints[0]!;
+	let currentWaypoint = WAYPOINTS[0]!;
 
 	for (const targetWaypoint of program){
-		totalDistanceTravelled += waypointToDistanceMap[currentWaypoint]![targetWaypoint]!;
+		totalDistanceTravelled += WAYPOINT_TO_DISTANCE_MAP[currentWaypoint]![targetWaypoint]!;
 		currentWaypoint = targetWaypoint;
 	}
 
@@ -39,22 +39,22 @@ function part2Impl(program: string){
 	// To maximize distance, you first spam the same color as the one you're on, then the one before you, then the one before you...
 
 	let totalDistanceTravelled = 0;
-	let currentWaypoint = waypoints[0]!;
+	let currentWaypoint = WAYPOINTS[0]!;
 
 	const programWaypointCounts: Record<string, number> = {};
 	for (const waypoint of program){
 		programWaypointCounts[waypoint] = (programWaypointCounts[waypoint] ?? 0) + 1;
 	}
 
-	for (const targetWaypoint of distanceMaximizingWaypointPriority){
+	for (const targetWaypoint of DISTANCE_MAXIMIZING_WAYPOINT_PRIORITY){
 		const numSameColorWaypoints = programWaypointCounts[targetWaypoint]!;
 
 		// Move to that waypoint
-		const distanceToNewColor = waypointToDistanceMap[currentWaypoint]![targetWaypoint]!;
+		const distanceToNewColor = WAYPOINT_TO_DISTANCE_MAP[currentWaypoint]![targetWaypoint]!;
 
 		totalDistanceTravelled +=
 			((numSameColorWaypoints >= 1) ? distanceToNewColor : 0)  // Move to that waypoint
-			+ ((numSameColorWaypoints >= 2) ? (numSameColorWaypoints - 1) * waypoints.length : 0);  // Then movement to same color is distance waypoints.length
+			+ ((numSameColorWaypoints >= 2) ? (numSameColorWaypoints - 1) * WAYPOINTS.length : 0);  // Then movement to same color is distance waypoints.length
 		
 		if (numSameColorWaypoints >= 1) currentWaypoint = targetWaypoint;
 	}

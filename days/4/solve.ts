@@ -1,6 +1,6 @@
 import { readFile, printResults } from "../../shared.ts";
 
-const emptyColor = "?";
+const EMPTY_COLOR = "?";
 
 function solve(barcodes: string[]) {
 	let numInstructions = 0;
@@ -40,7 +40,7 @@ function solve(barcodes: string[]) {
 				}
 
 				// Check for equality
-				uniqueColors.delete(emptyColor);
+				uniqueColors.delete(EMPTY_COLOR);
 				if (uniqueColors.size > 1) {
 					instructionWorks = false;
 					break;
