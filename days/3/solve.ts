@@ -43,32 +43,27 @@ function getPoints(map: string[]) {
 	return {points, pointSet};
 }
 
-function part1Impl(pointSet: PointSet, earlierPoint: Point, laterPoint: Point): boolean {
-	// Idea: Get all vertices as 2d coords
-	// For each pair of vertices, forming a top left and bottom right corner, check if the top right and bottom left corner exist
-
-	const isSquare = 
-		laterPoint.x > earlierPoint.x && 
-		laterPoint.y > earlierPoint.y && 
-		(laterPoint.x - earlierPoint.x) == (laterPoint.y - earlierPoint.y);
-	if (!isSquare) return false;
-
-	// Check if the other 2 corners exist
-	const corner1: Point = { x: earlierPoint.x, y: laterPoint.y };
-	const corner2: Point = { x: laterPoint.x, y: earlierPoint.y };
-	return pointSet.has(corner1) && pointSet.has(corner2);
+function isTopEdgeHorizontal(earlierPoint: Point, laterPoint: Point): boolean {
+	return laterPoint.x > earlierPoint.x && laterPoint.y == earlierPoint.y;
 }
 
-function part2Impl(pointSet: PointSet, earlierPoint: Point, laterPoint: Point): boolean {
-	// Instead of fixing top left and bottom right corners, we fix any 2 points on the line of the square, and figure out the locations of the remaining 2 points (dx, dy)
-	// Observation: On any square, there is a line going down right, otherwise the square is not rotated
-	// So the initial 2 points: Horizontal, or down right. Must NOT be vertical (double count)
+function isTopEdgeHorizontalOrSlanted(earlierPoint: Point, laterPoint: Point): boolean {
+	return laterPoint.x > earlierPoint.x && laterPoint.y >= earlierPoint.y;
+}
 
-	// Without this, it double counts for top edge + right edge
-	const isTopEdge =
-		laterPoint.x > earlierPoint.x && 
-		laterPoint.y >= earlierPoint.y;
-	if (!isTopEdge) return false;
+function squareIsInSet(pointSet: PointSet, earlierPoint: Point, laterPoint: Point, topEdgeCheck: (a: Point, b: Point) => boolean){
+	// Given the 2 vertices on the top (right) edge of the square, 
+	// calculate where the remaining 2 vertices would be if it were to form a square
+
+	// We must only care about cases where the 2 points form a top (right) edge,
+	// otherwise we will double count. Note that we literally can't count the bottom edge of a square,
+	// since we calculate the remaining vertices clockwise. 
+
+	// Part 2: So if the 2 points form a downwards slanting line,
+	// then that is necessarily the top edge of a square
+
+	// Without this, it double counts
+	if (!topEdgeCheck(earlierPoint, laterPoint)) return false;
 
 	// Find the other 2 corners
 	let dx = laterPoint.x - earlierPoint.x;
@@ -86,29 +81,29 @@ function part2Impl(pointSet: PointSet, earlierPoint: Point, laterPoint: Point): 
 	const corner2: Point = { x: corner1.x + dx, y: corner1.y + dy };
 
 	return pointSet.has(corner1) && pointSet.has(corner2);
-}
+};
 
-function iteratePointPairsInMap(map: string[], part: (pointSet: PointSet, earlierPoint: Point, laterPoint: Point) => boolean) {
+function iteratePointPairsInMap(map: string[], topEdgeCheck: (a: Point, b: Point) => boolean) {
 	let numSquares = 0;
 	const { points, pointSet } = getPoints(map);
 
 	for (let i = 0; i < points.length; i++) {
 		for (let j = i + 1; j < points.length; j++) {
 			const earlierPoint = points[i]!, laterPoint = points[j]!;
-			if (part(pointSet, earlierPoint, laterPoint)) numSquares++;
+			if (squareIsInSet(pointSet, earlierPoint, laterPoint, topEdgeCheck)) numSquares++;
 		}
 	}
 
 	return numSquares;
 }
 
-function solve(filePath: string, part: (pointSet: PointSet, earlierPoint: Point, laterPoint: Point) => boolean){
+function solve(filePath: string, topEdgeCheck: (a: Point, b: Point) => boolean){
 	const input = readFile(filePath);
 	const maps: string[][] = parseMaps(input);
-	return maps.map(map => iteratePointPairsInMap(map, part));
+	return maps.map(map => iteratePointPairsInMap(map, topEdgeCheck));
 }
 
-function part1(filePath: string){ return solve(filePath, part1Impl); }
-function part2(filePath: string){ return solve(filePath, part2Impl); }
+function part1(filePath: string){ return solve(filePath, isTopEdgeHorizontal); }
+function part2(filePath: string){ return solve(filePath, isTopEdgeHorizontalOrSlanted); }
 
 printResults(3, false, part1, part2);
