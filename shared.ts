@@ -24,11 +24,26 @@ export function printResults(day: number, bothPartSamplesIdentical: boolean, par
 	const part2SampleFilePath = pathOf(part2SampleFileName);
 	const inputFilePath = pathOf(inputFileName);
 
+	const startTime = Temporal.Now.instant();
+
 	if (fs.existsSync(part1SampleFilePath)) console.log(`Part 1 (sample): ${part1(part1SampleFilePath)}`);
 	if (fs.existsSync(inputFilePath)) console.log(`Part 1 (actual): ${part1(inputFilePath)}`);
 
 	if (fs.existsSync(part2SampleFilePath)) console.log(`Part 2 (sample): ${part2(part2SampleFilePath)}`);
 	if (fs.existsSync(inputFilePath)) console.log(`Part 2 (actual): ${part2(inputFilePath)}`);
+
+	const endTime = Temporal.Now.instant();
+	const duration = endTime.since(startTime);
+	console.log(`Time taken: ${duration.milliseconds}.${duration.microseconds}ms`);
+}
+
+export function setsAreEqual<T>(set1: Set<T>, set2: Set<T>){
+	return set1.size == set2.size && 
+		Array.from(set1).every(x => set2.has(x));
+}
+
+export function sum(xs: number[]){
+	return xs.reduce((acc, cur) => acc + cur, 0);
 }
 
 // I thought I needed this for day 2 (I did not)

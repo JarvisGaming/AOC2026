@@ -13,7 +13,7 @@ export default defineConfig([
 		},
 		rules: {
 			"prefer-const": "warn",
-			"@typescript-eslint/no-unused-vars": "warn",
+			"@typescript-eslint/no-unused-vars": ["warn", { "argsIgnorePattern": "^_" }],
 			"@stylistic/indent": ["error", "tab"],
 			"@stylistic/semi": ["error", "always"],
 			"@stylistic/quotes": ["error", "double"],
