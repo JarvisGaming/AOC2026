@@ -3,68 +3,63 @@ import { readFile, printResults, setsAreEqual, sum } from "../../shared.ts";
 const NUM_ROUNDS = 3;
 const DISPLAY_LIMIT = 4;
 
-const concatRe = /^[0-9]*$/;
-const multRe = /^\*[0-9]*$/;
-const divRe = /^\/[0-9]*$/;
-const arrowRe = /^[0-9]->[0-9]$/;
-const octalRe = /^oct$/;
-const backspaceRe = /^bksp$/;
+const concatRe = /^\[([0-9]*)\]$/;
+const multRe = /^\[\*([0-9]*)\]$/;
+const divRe = /^\[\/([0-9]*)\]$/;
+const arrowRe = /^\[([0-9])->([0-9])\]$/;
+const octalRe = /^\[oct\]$/;
+const backspaceRe = /^\[bksp\]$/;
 
 type Button = (displayValue: number) => number;
-type ButtonConstructor = (buttonString: string) => Button;
+type ButtonConstructor = (...args: string[]) => Button;
 
-const concatPress: ButtonConstructor = (buttonString) => (displayValue) => {
-	const value = parseInt(buttonString);
-	const result = displayValue.toString() + value.toString();
+const concatPress: ButtonConstructor = (value) => (displayValue) => {
+	const result = displayValue.toString() + value;
 	if (result.length > DISPLAY_LIMIT) return displayValue;
 	return parseInt(result);
 };
 
-const multPress: ButtonConstructor = (buttonString) => (displayValue) => {
-	const value = parseInt(buttonString.slice(1));
-	const result = displayValue * value;
+const multPress: ButtonConstructor = (value) => (displayValue) => {
+	const result = displayValue * parseInt(value);
 	if (result.toString().length > DISPLAY_LIMIT) return displayValue;
 	return result;
 };
 
-const divPress: ButtonConstructor = (buttonString) => (displayValue) => {
-	const value = parseInt(buttonString.slice(1));
-	return Math.floor(displayValue / value);
+const divPress: ButtonConstructor = (value) => (displayValue) => {
+	return Math.floor(displayValue / parseInt(value));
 };
 
-const arrowPress: ButtonConstructor = (buttonString) => (displayValue) => {
-	const [fromDigit, toDigit] = buttonString.split("->");
-	return parseInt(
-		displayValue.toString().replaceAll(fromDigit!, toDigit!)
-	);
+const arrowPress: ButtonConstructor = (fromDigit, toDigit) => (displayValue) => {
+	return parseInt(displayValue.toString().replaceAll(fromDigit!, toDigit!));
 };
 
-const octalPress: ButtonConstructor = (_buttonString) => (displayValue) => {
+const octalPress: ButtonConstructor = () => (displayValue) => {
 	const result = displayValue.toString(8);
 	if (result.length > DISPLAY_LIMIT) return displayValue;
 	return parseInt(result);
 };
 
-const backspacePress: ButtonConstructor = (_buttonString) => (displayValue) => {
+const backspacePress: ButtonConstructor = () => (displayValue) => {
 	const displayValueString = displayValue.toString();
 	if (displayValueString.length <= 1) return 0;
 	else return parseInt(displayValueString.slice(0, -1));
 };
 
 function parseButtons(filePath: string) {
-	const buttonStrings = readFile(filePath)[0]!
-		.split(" ")
-		.map(buttonString => buttonString.slice(1, -1)); // Remove the square brackets
+	const buttonStrings = readFile(filePath)[0]!.split(" ");
 
 	const buttons: Button[] = [];
+	let match: RegExpMatchArray | null;
 
 	for (const buttonString of buttonStrings) {
-		if (buttonString.match(concatRe)) buttons.push(concatPress(buttonString));
-		else if (buttonString.match(multRe)) buttons.push(multPress(buttonString));
-		else if (buttonString.match(divRe)) buttons.push(divPress(buttonString));
-		else if (buttonString.match(arrowRe)) buttons.push(arrowPress(buttonString));
-		else if (buttonString.match(octalRe)) buttons.push(octalPress(buttonString));
-		else if (buttonString.match(backspaceRe)) buttons.push(backspacePress(buttonString));
+		/* eslint-disable no-cond-assign */
+		if (match = buttonString.match(concatRe)) buttons.push(concatPress(match[1]!));
+		else if (match = buttonString.match(multRe)) buttons.push(multPress(match[1]!));
+		else if (match = buttonString.match(divRe)) buttons.push(divPress(match[1]!));
+		else if (match = buttonString.match(arrowRe)) buttons.push(arrowPress(match[1]!, match[2]!));
+		else if (buttonString.match(octalRe)) buttons.push(octalPress());
+		else if (buttonString.match(backspaceRe)) buttons.push(backspacePress());
+		else throw new Error(`Button not recognized: ${buttonString}`);
 	}
 
 	return buttons;
