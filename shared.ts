@@ -33,8 +33,8 @@ export function printResults(day: number, bothPartSamplesIdentical: boolean, par
 	if (fs.existsSync(inputFilePath)) console.log(`Part 2 (actual): ${part2(inputFilePath)}`);
 
 	const endTime = Temporal.Now.instant();
-	const duration = endTime.since(startTime);
-	console.log(`Time taken: ${duration.milliseconds}.${duration.microseconds}ms`);
+	const duration = endTime.since(startTime).round({ smallestUnit: "microseconds", largestUnit: "seconds" });
+	console.log(`Time taken: ${duration.toLocaleString("en-US")}`);
 }
 
 export function setsAreEqual<T>(set1: Set<T>, set2: Set<T>){
