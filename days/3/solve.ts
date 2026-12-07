@@ -1,16 +1,6 @@
-import { readFile, printResults } from "../../shared.ts";
+import { readFile, printResults, type Point, PointSet } from "../../shared.ts";
 
-type Point = { x: number, y: number };
 
-class PointSet {
-	set: Set<string>;
-
-	constructor(points: Point[]){
-		this.set = new Set(points.map(x => JSON.stringify(x)));
-	}
-
-	has(point: Point){ return this.set.has(JSON.stringify(point)); }
-}
 
 function parseMaps(input: string[]) {
 	const maps: string[][] = [];

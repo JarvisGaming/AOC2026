@@ -46,6 +46,35 @@ export function sum(xs: number[]){
 	return xs.reduce((acc, cur) => acc + cur, 0);
 }
 
+export type Point = { x: number, y: number };
+export type PointDelta = { dx: number, dy: number };
+
+export class PointSet {
+	set: Set<string>;
+
+	constructor(points?: Point[]){
+		this.set = points ? new Set(points.map(x => JSON.stringify(x))) : new Set();
+	}
+
+	add(point: Point){ this.set.add(JSON.stringify(point)); }
+	delete(point: Point){ this.set.delete(JSON.stringify(point)); }
+	has(point: Point){ return this.set.has(JSON.stringify(point)); }
+	intersection(pointSet: PointSet){ 
+		const p = new PointSet();
+		p.set = this.set.intersection(pointSet.set); 
+		return p;
+	}
+	union(pointSet: PointSet){ 
+		const p = new PointSet();
+		p.set = this.set.union(pointSet.set); 
+		return p;
+	}
+
+	toArray(): Point[]{
+		return Array.from(this.set).map(x => JSON.parse(x));
+	}
+}
+
 // I thought I needed this for day 2 (I did not)
 class TwoWayMap<A extends string | number | symbol, B extends string | number | symbol> {
 	map1: Record<A, B> = {} as Record<A, B>;
