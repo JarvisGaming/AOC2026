@@ -8,6 +8,23 @@ export function readFile(filePath: string){
 	return fs.readFileSync(filePath, "utf8").split("\r\n");
 }
 
+export function splitFileInputByBlankLines(input: string[]): string[][]{
+	const output: string[][] = [];
+
+	while (input.length > 0) {
+		const emptyLineIdx = input.findIndex(x => x === "");
+		if (emptyLineIdx != -1) {
+			const item = input.splice(0, emptyLineIdx + 1).slice(0, -1);
+			output.push(item);
+		}
+		else {
+			output.push(input);
+			break;
+		}
+	}
+	return output;
+}
+
 /**
  * @param day The day that the task was published on, from 1-12
  * @param bothPartSamplesIdentical Whether both part 1 and 2 of the task reuse the same sample input file

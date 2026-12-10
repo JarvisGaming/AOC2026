@@ -1,23 +1,4 @@
-import { readFile, printResults, type Point, PointSet } from "../../shared.ts";
-
-
-
-function parseMaps(input: string[]) {
-	const maps: string[][] = [];
-
-	while (input.length > 0) {
-		const emptyLineIdx = input.findIndex(x => x === "");
-		if (emptyLineIdx != -1) {
-			const map = input.splice(0, emptyLineIdx + 1).slice(0, -1);
-			maps.push(map);
-		}
-		else {
-			maps.push(input);
-			break;
-		}
-	}
-	return maps;
-}
+import { readFile, splitFileInputByBlankLines, printResults, type Point, PointSet } from "../../shared.ts";
 
 function getPoints(map: string[]) {
 	const points: Point[] = [];
@@ -89,7 +70,7 @@ function iteratePointPairsInMap(map: string[], topEdgeCheck: (a: Point, b: Point
 
 function solve(filePath: string, topEdgeCheck: (a: Point, b: Point) => boolean){
 	const input = readFile(filePath);
-	const maps: string[][] = parseMaps(input);
+	const maps: string[][] = splitFileInputByBlankLines(input);
 	return maps.map(map => iteratePointPairsInMap(map, topEdgeCheck));
 }
 

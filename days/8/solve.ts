@@ -60,6 +60,7 @@ function solve(filePath: string, startOffset: number){
 	return referencedSeedIndexes.map(idx => seed[idx-1]).join("");
 }
 
+// WIP: just use a loop	
 function rec(initialSeedLength: number, currentIndex: number): number {
 	if (currentIndex <= initialSeedLength) return currentIndex;
 
