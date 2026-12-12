@@ -90,6 +90,12 @@ export class PointSet {
 	toArray(): Point[]{
 		return Array.from(this.set).map(x => JSON.parse(x));
 	}
+
+	*[Symbol.iterator]() {
+		for (const pointString of this.set){
+			yield JSON.parse(pointString);
+		}
+	}
 }
 
 // I thought I needed this for day 2 (I did not)
