@@ -79,4 +79,15 @@ export function stringToTile(s: string): Tile {
 	}
 }
 
+// These dirs are: pointing to tiles, which face in to this tile
+export function directionsToTrace(dirs: Set<Direction>): Trace {
+	const candidateTraces = Array.from(ALL_TRACES).filter(trace => {
+		const traceFacingDirections = trace.connectedDirections;
+		return Array.from(dirs).every(dir => traceFacingDirections.has(dir));
+	});
+
+	if (candidateTraces.length === 0) throw new Error(`No trace has connectedDireections: ${dirs}`);
+	return candidateTraces[0]!;
+}
+
 export const ALL_TRACES = new Set([VerticalTrace, HorizontalTrace, DownRightTrace, DownLeftTrace, UpRightTrace, UpLeftTrace]);

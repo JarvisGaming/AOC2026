@@ -1,8 +1,12 @@
 import { type Point, PointSet } from "../../shared.ts";
-import { Direction, getOppositeDirection, ALL_DIRECTIONS } from "./direction.ts";
-import { type Tile, type Trace, stringToTile, Empty, ALL_TRACES, Obstruction } from "./tile.ts";
+import { Direction, getOppositeDirection, ALL_DIRECTIONS, walkInDirection } from "./direction.ts";
+import { type Tile, type Trace, stringToTile, Empty, ALL_TRACES, Obstruction, directionsToTrace } from "./tile.ts";
 
-type Rule = (trace: Trace, location: Point) => boolean;
+// For every Rule:
+// true means that the trace is not eliminated
+// false means that the trace is eliminated
+// ie the return value is whether a trace passes a check to stay in
+type Rule = (trace: Trace, observerLocation: Point) => boolean;
 
 export class Grid {
 	board: Tile[][];
@@ -50,10 +54,25 @@ export class Grid {
 		return this.board[location.y]![location.x]!;
 	}
 
-	setTile(location: Point, tile: Tile) {
+	setTrace(location: Point, trace: Trace) {
 		if (location.y < 0 || location.y >= this.width) throw new Error(`${location} is not within the boundaries of the grid!`);
 		if (location.x < 0 || location.x >= this.height) throw new Error(`${location} is not within the boundaries of the grid!`);
-		this.board[location.y]![location.x] = tile;
+
+		this.board[location.y]![location.x] = trace;
+		this.incompleteLocations.delete(location);
+		this.setPossibleTraces(location, new Set());
+	}
+
+	/**
+	 * @param possibleTracesCache If a narrower set of possible traces is already computed, it can be reapplied to that tile directly
+	 */
+	removeTrace(location: Point, possibleTracesCache?: Set<Trace>){
+		if (location.y < 0 || location.y >= this.width) throw new Error(`${location} is not within the boundaries of the grid!`);
+		if (location.x < 0 || location.x >= this.height) throw new Error(`${location} is not within the boundaries of the grid!`);
+
+		this.board[location.y]![location.x] = Empty;
+		this.incompleteLocations.add(location);
+		this.setPossibleTraces(location, possibleTracesCache ?? ALL_TRACES);
 	}
 
 	getPossibleTraces(location: Point): Set<Trace> {
@@ -68,29 +87,22 @@ export class Grid {
 		this.possibleTraces[location.y]![location.x] = traces;
 	}
 
-	private walkInDirection(location: Point, direction: Direction): Point {
-		switch (direction) {
-			case Direction.Up: return { x: location.x, y: location.y - 1 };
-			case Direction.Down: return { x: location.x, y: location.y + 1 };
-			case Direction.Left: return { x: location.x - 1, y: location.y };
-			case Direction.Right: return { x: location.x + 1, y: location.y };
+	private getDirectionsWhereObserveeTracePointingToHere(location: Point): Set<Direction>{
+		const dirs: Set<Direction> = new Set();
+
+		for (const dir of ALL_DIRECTIONS) {
+			const observeeLocation = walkInDirection(location, dir);
+			const observeeTile = this.getTile(observeeLocation);
+			if (observeeTile.connectedDirections.has(getOppositeDirection(dir)))
+				dirs.add(dir);
 		}
+
+		return dirs;
 	}
 
-	// For every Rule:
-	// true means that the trace is not eliminated
-	// false means that the trace is eliminated
-	// ie the return value is whether a trace passes a check to stay in
-
-	// Rule: 2 in-connections (if you don't connect them, you'll block something)
-	// Rule: only 2 possible out-connections
-	// There's also a rule specifying a blank tile has literally only 2 possible exists. which this should also cover
-
-	// If an empty space has 1 legal trace, apply it
-	// If an empty space has no legal traces, error (or backtrack)
-	private traceOutgoingConnectionsNotBlocked: Rule = (trace, location) => {
+	private traceOutgoingConnectionsNotBlocked: Rule = (trace, observerLocation) => {
 		for (const dir of trace.connectedDirections) {
-			const observeeLocation = this.walkInDirection(location, dir);
+			const observeeLocation = walkInDirection(observerLocation, dir);
 			const observeeTile = this.getTile(observeeLocation);
 
 			// Observee is blocking us
@@ -100,9 +112,9 @@ export class Grid {
 		return true;
 	};
 
-	private traceNotBlockIncomingConnection: Rule = (trace, location) => {
+	private traceNotBlockIncomingConnection: Rule = (trace, observerLocation) => {
 		for (const dir of ALL_DIRECTIONS) {
-			const observeeLocation = this.walkInDirection(location, dir);
+			const observeeLocation = walkInDirection(observerLocation, dir);
 			const observeeTile = this.getTile(observeeLocation);
 
 			// Observee is connecting to us + we're blocking it
@@ -113,12 +125,77 @@ export class Grid {
 		return true;
 	};
 
-	// Loop until applying rules across every tile of the board does nothing
-	solve(){
-		// The moment we apply a rule, we break so we can edit the incomplete locations set
-		// But this is slow. At least for the first 2 trivial rules, we should let it run across the entire board first
+	// Then apply 2-step proof by contradiction rule
+	// 1. Assume tile
+	// 2. If this forces another tile with 2 in-connections:
+	//    Check if filling in that tile forms a closed loop. if it does, FAIL
+	// 3. If any conditions above fail, PASS
+	private traceDoesntForceClosedLoop: Rule = (trace, observerLocation) => {
+		// Get the locations, tiles of out-connections from current pos
+		const observeeLocations = Array.from(trace.connectedDirections).map(dir => walkInDirection(observerLocation, dir));
 
+		// Assume current trace is correct
+		const originalTraces: [Point, Set<Trace>][] = [];
+		originalTraces.push([observerLocation, this.getPossibleTraces(observerLocation)]);
+		this.setTrace(observerLocation, trace);
+
+		// Check whether those tiles have only 2 in-connections (1 possible choice)
+		// So apply the 2 filtering rules
+		let isAnotherTraceForced = false;
+		for (const observeeLocation of observeeLocations){
+			const observeeTile = this.getTile(observeeLocation);
+			const dirs = this.getDirectionsWhereObserveeTracePointingToHere(observeeLocation);
+
+			if (observeeTile === Empty && dirs.size === 2){
+				isAnotherTraceForced = true;
+				originalTraces.push([observeeLocation, this.getPossibleTraces(observeeLocation)]);
+				this.setTrace(observeeLocation, directionsToTrace(dirs));
+			}
+		}
+
+		// If 1+ of those tiles have 2 in-connections:
+		let isClosedLoop = false;
+		if (isAnotherTraceForced){
+			const startingLocation = observerLocation;
+			let currentLocation = startingLocation;
+
+			const visited: PointSet = new PointSet();
+			let previouslyWalkedTowardsDirection: Direction | null = null;
+
+			// Check for closed loop (start from observerLocation)
+			while (true){
+				visited.add(currentLocation);
+				const currentTile = this.getTile(currentLocation);
+				const nextDirection = Array.from(currentTile.connectedDirections)
+					.filter(dir => previouslyWalkedTowardsDirection ? 
+						dir != getOppositeDirection(previouslyWalkedTowardsDirection) : 
+						true)
+					.at(0);
+
+				// If closed loop, FAIL. Otherwise if we reach a dead end then just exit the loop
+				if (nextDirection === undefined) break;
+
+				const nextLocation = walkInDirection(currentLocation, nextDirection);
+				if (nextLocation.x === startingLocation.x && nextLocation.y === startingLocation.y){
+					isClosedLoop = true;
+					break;
+				}
+
+				previouslyWalkedTowardsDirection = nextDirection;
+				currentLocation = nextLocation;
+			}
+		}
+
+		// Undo placed traces
+		originalTraces.forEach(([location, possibleTraces]) => this.removeTrace(location, possibleTraces));
+
+		return !isClosedLoop;
+	};
+
+	solve(part2: boolean){
 		let ruleAppliedThisIteration = true;
+
+		// Loop until applying rules across every tile of the board does nothing
 		while (ruleAppliedThisIteration){
 			ruleAppliedThisIteration = false;
 
@@ -130,19 +207,21 @@ export class Grid {
 
 				// Solve tile (1 option left)
 				else if (remainingTraceOptions.size === 1){
-					this.incompleteLocations.delete(location);
-					this.setTile(location, Array.from(remainingTraceOptions)[0]!);
-					this.setPossibleTraces(location, new Set());
+					this.setTrace(location, Array.from(remainingTraceOptions)[0]!);
 					ruleAppliedThisIteration = true;
 					continue;
 				}
 	
 				// Filter traces by rules
-				const reducedTraceOptions = new Set(Array.from(remainingTraceOptions).filter(
-					trace => this.traceOutgoingConnectionsNotBlocked(trace, location)
-				).filter(
-					trace => this.traceNotBlockIncomingConnection(trace, location)
-				));
+				const reducedTraceOptions = new Set(
+					Array.from(remainingTraceOptions).filter(
+						trace => this.traceOutgoingConnectionsNotBlocked(trace, location)
+					).filter(
+						trace => this.traceNotBlockIncomingConnection(trace, location)
+					).filter(
+						trace => part2 ? this.traceDoesntForceClosedLoop(trace, location) : trace
+					)
+				);
 
 				if (reducedTraceOptions.size < remainingTraceOptions.size){
 					ruleAppliedThisIteration = true;
