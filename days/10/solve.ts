@@ -26,4 +26,4 @@ function part2(filePath: string){
 	return;
 }
 
-printResults(9, true, part1, part2);
+printResults(10, true, part1, part2);
