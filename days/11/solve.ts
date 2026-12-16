@@ -1,13 +1,5 @@
 import { readFile, printResults } from "../../shared.ts";
 
-const conditionalInstructionRe = /^acc = (.+) if (.+)$/;
-const instructionRe = /^acc = (.+)$/;
-
-const additionExpressionRe = /^acc \+ (.+)$/;
-const subtractionExpressionRe = /^(.+) - acc$/;
-const conditionRe = /^acc ([<>]) (.+)$/;
-
-// low is always less than high
 class Range {
 	low: number;
 	high: number;
@@ -94,6 +86,13 @@ class Instruction {
 	constructor(instruction: string){
 		this.toString = () => instruction;
 
+		const conditionalInstructionRe = /^acc = (.+) if (.+)$/;
+		const instructionRe = /^acc = (.+)$/;
+
+		const additionExpressionRe = /^acc \+ (.+)$/;
+		const subtractionExpressionRe = /^(.+) - acc$/;
+		const conditionRe = /^acc ([<>]) (.+)$/;
+
 		let matches: RegExpMatchArray | null | undefined;
 
 		/* eslint-disable no-cond-assign */
@@ -123,7 +122,7 @@ class Instruction {
 		//     Reverse apply it to all possible values. Reject all values that fail the condition.
 		//	   Do nothing to all possible values. Reject all values that meet the condition.
 		const handleConditionalReverse = (appliedRange: Range, outputRange: Range) => {
-			if (this.matchesCondition != undefined){
+			if (this.condition != undefined){
 				const unappliedRange = outputRange;
 
 				const ranges1 = appliedRange.keepMeetCondition(this.conditionValue!, this.comparatorSign!);
@@ -175,22 +174,23 @@ class Instruction {
 	}
 }
 
-function part1(filePath: string){
+function parseInstructions(filePath: string): [Instruction[], number] {
 	const input = readFile(filePath);
-	const startingAcc = parseInt(input[0]!);
+	const acc = parseInt(input[0]!);
 	const instructions = input.slice(1).map(s => new Instruction(s));
+	return [ instructions, acc ];
+}
 
+function part1(filePath: string){
+	const [ instructions, startingAcc ] = parseInstructions(filePath);
 	return instructions.reduce((acc, instruction) => instruction.forwardApply(acc), startingAcc);
 }
 
 function part2(filePath: string){
-	const input = readFile(filePath);
-	const endingAcc = parseInt(input[0]!);
-	const instructions = input.slice(1).map(s => new Instruction(s));
-
+	const [ instructions, endingAcc ] = parseInstructions(filePath);
 	let outputRanges = [new Range(endingAcc, endingAcc)];
 
-	// Every iteration, try combine all ranges to save space (interval comb algorithm; sort then combine one by one)
+	// Every iteration, try combine all ranges to save space (interval combining algorithm; sort then combine one by one)
 	for (const instruction of instructions.reverse()){
 		// Backprop one step
 		outputRanges = outputRanges.flatMap(instruction.reverseApplyRange);
