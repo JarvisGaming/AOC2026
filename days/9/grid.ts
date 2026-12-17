@@ -1,5 +1,5 @@
 import { type Point, PointSet } from "../../shared.ts";
-import { Direction, getOppositeDirection, ALL_DIRECTIONS, walkInDirection } from "./direction.ts";
+import { Direction, getOppositeDirection, ALL_DIRECTIONS, walkInDirection } from "../../shared.ts";
 import { type Tile, type Trace, stringToTile, Empty, ALL_TRACES, Obstruction, directionsToTrace } from "./tile.ts";
 
 // For every Rule:

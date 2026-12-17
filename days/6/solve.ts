@@ -47,7 +47,7 @@ function part1(filePath: string){
 
 	// Walk from each corner, find all node IDs that are 40 steps away from that corner
 	// Using the sets of node IDs found by the four walks, take their intersection
-	// There should only be 1 valid node given the problem constraintsw
+	// There should only be 1 valid node given the problem constraints
 
 	// Corners:
 	// [ '392', Set(2) { 1164, 1172 } ],

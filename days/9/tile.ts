@@ -1,4 +1,4 @@
-import { Direction } from "./direction.ts";
+import { Direction } from "../../shared.ts";
 
 export type Tile = {
 	connectedDirections: Set<Direction>,
