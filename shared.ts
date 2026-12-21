@@ -1,5 +1,4 @@
 import fs from "node:fs";
-import type { Point } from "./shared.ts";
 
 /**
  * @param filePath The path of the file to be read.
@@ -77,11 +76,15 @@ export class PointSet {
 	add(point: Point){ this.set.add(JSON.stringify(point)); }
 	delete(point: Point){ this.set.delete(JSON.stringify(point)); }
 	has(point: Point){ return this.set.has(JSON.stringify(point)); }
+
+	/** NOT in-place */
 	intersection(pointSet: PointSet){ 
 		const p = new PointSet();
 		p.set = this.set.intersection(pointSet.set); 
 		return p;
 	}
+
+	/** NOT in-place */
 	union(pointSet: PointSet){ 
 		const p = new PointSet();
 		p.set = this.set.union(pointSet.set); 
@@ -92,7 +95,7 @@ export class PointSet {
 		return Array.from(this.set).map(x => JSON.parse(x));
 	}
 
-	*[Symbol.iterator]() {
+	*[Symbol.iterator](): Generator<Point, void, unknown> {
 		for (const pointString of this.set){
 			yield JSON.parse(pointString);
 		}
