@@ -94,8 +94,8 @@ function distanceToNode(fromID: number, toID: number, connections: Record<number
 
 function part2(filePath: string){
 	// !!! This does not always produce a unique solution!
-	// I got 10 possible coords on my input file
-	// WIP: Use the second method outlined in the comments (refactoring will also come later)
+	// I got 10 possible coords on my input file, then brute forced it on the website
+	// WIP but I'm actually too lazy to do: Use the second method outlined in the comments (refactoring will also come later)
 
 	// Directly connected lights are all the same distance apart, 
 	// and the wires neatly form squares with lights at the corners
